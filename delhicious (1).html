@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Delhicious | Authentic Indian Cuisine</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&display=swap');
+:root{
+  --bg:#0a0500;--panel:#130a00;--text:#f7f0e6;--muted:#c9a87a;
+  --gold:#e8a020;--gold2:#f5c84a;--red:#c0392b;--red2:#e74c3c;
+  --spice:#d4500a;--line:rgba(232,160,32,.15);--green:#27ae60;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Poppins',sans-serif;overflow-x:hidden;}
+
+/* Loader */
+#loader{position:fixed;inset:0;background:radial-gradient(circle at center,#1a0a00,#0a0500 70%);display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .6s ease;}
+#loader.hide{opacity:0;pointer-events:none;}
+.loader-inner{text-align:center;}
+.loader-ring{width:70px;height:70px;border-radius:50%;border:2px solid rgba(232,160,32,.2);border-top-color:var(--gold);animation:spin 1s linear infinite;margin:0 auto 18px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-inner h1{font-family:'Cormorant Garamond',serif;letter-spacing:6px;color:var(--gold);font-size:2rem;}
+
+/* Header */
+header{position:fixed;top:0;width:100%;z-index:1000;background:rgba(10,5,0,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);}
+nav{max-width:1400px;margin:0 auto;padding:16px 6%;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.9rem;letter-spacing:5px;color:var(--gold);}
+.navlinks{display:flex;gap:18px;flex-wrap:wrap;align-items:center;}
+.navlinks a{color:var(--text);text-decoration:none;font-size:.75rem;letter-spacing:2px;opacity:.75;transition:.25s;}
+.navlinks a:hover{color:var(--gold);opacity:1;}
+#cartToggle{background:rgba(232,160,32,.12);border:1px solid rgba(232,160,32,.35);color:var(--gold);border-radius:999px;padding:8px 18px;font-size:.75rem;letter-spacing:1.5px;cursor:pointer;font-family:'Poppins',sans-serif;transition:.25s;display:flex;align-items:center;gap:7px;}
+#cartToggle:hover{background:var(--gold);color:#000;}
+#cartCount{background:var(--spice);color:#fff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;}
+
+/* Reveal */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* Spice dots */
+.spice-dots{display:flex;justify-content:center;gap:8px;margin:12px 0;}
+.spice-dots span{width:6px;height:6px;border-radius:50%;background:var(--spice);}
+.spice-dots span:nth-child(2){background:var(--gold);width:8px;height:8px;}
+.spice-dots span:nth-child(3){background:var(--red);}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 22px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);text-decoration:none;font-size:.76rem;letter-spacing:2px;transition:.28s;background:transparent;cursor:pointer;font-family:'Poppins',sans-serif;}
+.btn:hover{background:var(--gold);color:#000;transform:translateY(-2px);}
+.btn-solid{background:var(--gold);color:#000;border-color:var(--gold);}
+.btn-solid:hover{background:var(--gold2);}
+.btn-green{border-color:var(--green);color:var(--green);}
+.btn-green:hover{background:var(--green);color:#fff;}
+
+/* Sections */
+section{padding:88px 7%;}
+.section-title{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:clamp(2rem,4vw,3.4rem);text-align:center;margin-bottom:8px;letter-spacing:2px;}
+.section-subtitle{color:var(--muted);text-align:center;max-width:780px;margin:0 auto 14px;line-height:1.8;font-size:.87rem;}
+
+/* Hero */
+.hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:110px 8% 80px;position:relative;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 20% 40%,rgba(212,80,10,.28) 0%,transparent 55%),radial-gradient(ellipse at 80% 20%,rgba(192,57,43,.22) 0%,transparent 50%),radial-gradient(ellipse at 60% 80%,rgba(232,160,32,.15) 0%,transparent 50%),repeating-linear-gradient(45deg,rgba(232,160,32,.025) 0px,rgba(232,160,32,.025) 1px,transparent 1px,transparent 40px),linear-gradient(160deg,#1e0800 0%,#0f0400 40%,#150800 70%,#0a0300 100%);}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,5,0,.1) 0%,rgba(10,5,0,.5) 60%,rgba(10,5,0,1) 100%);}
+.hero-content{position:relative;z-index:2;}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(3.2rem,9vw,6.5rem);letter-spacing:6px;font-weight:400;line-height:1;color:var(--gold2);}
+.hero h1 span{color:var(--spice);}
+.hero-tagline{margin-top:10px;font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,2vw,1.35rem);color:var(--muted);letter-spacing:4px;}
+.hero p{margin-top:14px;color:#d4c4a8;max-width:640px;margin-left:auto;margin-right:auto;line-height:1.8;font-size:.88rem;}
+.hero-actions{margin-top:28px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+
+/* About */
+.about-inner{max-width:940px;margin:34px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;}
+.about-img{border-radius:20px;height:320px;background:radial-gradient(circle at 30% 40%,rgba(212,80,10,.45) 0%,transparent 50%),radial-gradient(circle at 75% 65%,rgba(232,160,32,.3) 0%,transparent 45%),linear-gradient(135deg,#1e0800,#0f0400 50%,#1a0800);display:flex;align-items:center;justify-content:center;border:1px solid rgba(232,160,32,.2);}
+.about-img-inner{text-align:center;}
+.big-letter{font-family:'Cormorant Garamond',serif;font-size:8rem;color:rgba(232,160,32,.2);line-height:1;display:block;}
+.img-label{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:rgba(232,160,32,.55);letter-spacing:5px;}
+.about-text{background:linear-gradient(135deg,rgba(232,160,32,.07),rgba(192,57,43,.04));border:1px solid var(--line);border-radius:20px;padding:28px;}
+.about-text p{color:#d4c4a8;line-height:1.9;font-size:.88rem;}
+.about-text p+p{margin-top:12px;}
+
+/* 3D Carousel */
+.scene{width:min(100%,1060px);margin:38px auto 0;perspective:1200px;}
+.carousel{position:relative;height:270px;transform-style:preserve-3d;animation:rot 22s linear infinite;}
+.carousel:hover{animation-play-state:paused;}
+@keyframes rot{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+.sc-card{position:absolute;left:50%;top:50%;width:200px;height:200px;transform:translate(-50%,-50%) rotateY(calc(var(--i)*60deg)) translateZ(320px);background:linear-gradient(135deg,rgba(232,160,32,.1),rgba(192,57,43,.06));border:1px solid rgba(232,160,32,.3);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;}
+.sc-card .dn{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--gold2);margin-bottom:6px;}
+.sc-card .dp{font-size:.9rem;color:var(--muted);}
+.sc-card .dnote{margin-top:8px;font-size:.7rem;letter-spacing:1.5px;color:var(--spice);text-transform:uppercase;}
+
+/* ======= ORDER SECTION ======= */
+#order{padding:88px 7%;}
+.order-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1060px;margin:36px auto 0;}
+.order-card{border-radius:22px;padding:32px 24px;text-align:center;border:1px solid var(--line);transition:.3s;position:relative;overflow:hidden;}
+.order-card::before{content:'';position:absolute;inset:0;opacity:0;transition:.3s;}
+.order-card:hover{transform:translateY(-5px);}
+.order-card:hover::before{opacity:1;}
+.order-card.oc-own{background:linear-gradient(160deg,rgba(232,160,32,.12),rgba(212,80,10,.07));}
+.order-card.oc-own::before{background:linear-gradient(160deg,rgba(232,160,32,.06),transparent);}
+.order-card.oc-uber{background:linear-gradient(160deg,rgba(0,0,0,.3),rgba(30,30,30,.4));}
+.order-card.oc-uber::before{background:linear-gradient(160deg,rgba(255,255,255,.03),transparent);}
+.order-card.oc-door{background:linear-gradient(160deg,rgba(255,50,20,.08),rgba(200,30,10,.05));}
+.order-card.oc-door::before{background:linear-gradient(160deg,rgba(255,80,40,.04),transparent);}
+.oc-badge{display:inline-block;font-size:.65rem;letter-spacing:2px;padding:4px 12px;border-radius:999px;margin-bottom:14px;font-weight:600;}
+.oc-own .oc-badge{background:rgba(232,160,32,.2);color:var(--gold2);border:1px solid rgba(232,160,32,.3);}
+.oc-uber .oc-badge{background:rgba(255,255,255,.08);color:#ccc;border:1px solid rgba(255,255,255,.15);}
+.oc-door .oc-badge{background:rgba(255,60,20,.15);color:#ff6044;border:1px solid rgba(255,60,20,.25);}
+.oc-logo{font-family:'Cormorant Garamond',serif;font-size:1.9rem;letter-spacing:3px;margin-bottom:10px;}
+.oc-own .oc-logo{color:var(--gold);}
+.oc-uber .oc-logo{color:#fff;}
+.oc-door .oc-logo{color:#ff6044;}
+.oc-desc{font-size:.78rem;color:var(--muted);line-height:1.7;margin-bottom:20px;}
+.oc-features{list-style:none;margin-bottom:22px;text-align:left;}
+.oc-features li{font-size:.75rem;color:#c8b898;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:8px;}
+.oc-features li:last-child{border:none;}
+.oc-feat-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.oc-own .oc-feat-dot{background:var(--gold);}
+.oc-uber .oc-feat-dot{background:#aaa;}
+.oc-door .oc-feat-dot{background:#ff6044;}
+
+/* ======= SHOP ======= */
+#shop{padding:88px 7%;}
+.shop-wrap{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start;}
+
+/* Shop left: categories + items */
+.shop-cat-nav{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:28px;}
+.shop-cat-btn{background:rgba(232,160,32,.07);border:1px solid rgba(232,160,32,.2);color:var(--muted);border-radius:999px;padding:8px 18px;font-size:.72rem;letter-spacing:1.5px;cursor:pointer;transition:.22s;font-family:'Poppins',sans-serif;}
+.shop-cat-btn:hover{border-color:var(--gold);color:var(--gold);}
+.shop-cat-btn.active{background:var(--gold);color:#000;border-color:var(--gold);}
+.shop-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
+.shop-item{background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:16px;transition:.2s;animation:cpop .35s ease both;}
+@keyframes cpop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.shop-item:hover{border-color:rgba(232,160,32,.35);background:rgba(232,160,32,.05);}
+.si-name{font-size:.88rem;color:#f0e8d8;line-height:1.4;margin-bottom:4px;}
+.si-desc{font-size:.71rem;color:var(--muted);line-height:1.45;margin-bottom:12px;}
+.si-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.si-price{color:var(--gold2);font-size:.95rem;font-weight:600;}
+.add-btn{background:rgba(232,160,32,.15);border:1px solid rgba(232,160,32,.3);color:var(--gold);border-radius:999px;padding:6px 14px;font-size:.72rem;cursor:pointer;font-family:'Poppins',sans-serif;transition:.2s;}
+.add-btn:hover{background:var(--gold);color:#000;}
+.add-btn.added{background:var(--green);border-color:var(--green);color:#fff;animation:addPop .3s ease;}
+@keyframes addPop{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+/* Cart sidebar */
+.cart-sidebar{background:linear-gradient(160deg,rgba(232,160,32,.08),rgba(192,57,43,.04));border:1px solid var(--line);border-radius:22px;padding:24px;position:sticky;top:90px;}
+.cart-title{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--gold);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+.cart-empty{color:var(--muted);font-size:.82rem;text-align:center;padding:24px 0;}
+.cart-items{max-height:340px;overflow-y:auto;padding-right:4px;}
+.cart-items::-webkit-scrollbar{width:3px;}
+.cart-items::-webkit-scrollbar-thumb{background:rgba(232,160,32,.3);border-radius:2px;}
+.cart-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.cart-row:last-child{border:none;}
+.cr-info{flex:1;}
+.cr-name{font-size:.8rem;color:#f0e8d8;line-height:1.3;}
+.cr-price{font-size:.75rem;color:var(--muted);margin-top:2px;}
+.cr-qty{display:flex;align-items:center;gap:7px;margin-top:6px;}
+.qty-btn{width:22px;height:22px;border-radius:50%;border:1px solid rgba(232,160,32,.3);background:transparent;color:var(--gold);cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:.18s;line-height:1;}
+.qty-btn:hover{background:var(--gold);color:#000;}
+.qty-num{font-size:.8rem;color:var(--text);min-width:16px;text-align:center;}
+.remove-btn{background:transparent;border:none;color:rgba(255,100,100,.5);cursor:pointer;font-size:1rem;padding:2px;transition:.18s;line-height:1;}
+.remove-btn:hover{color:var(--red2);}
+.cart-divider{border:none;border-top:1px solid var(--line);margin:14px 0;}
+.cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.cart-total span:first-child{font-size:.82rem;color:var(--muted);}
+.cart-total span:last-child{font-size:1.1rem;color:var(--gold2);font-weight:600;}
+.checkout-btn{width:100%;padding:13px;border-radius:999px;background:var(--gold);border:none;color:#000;font-family:'Poppins',sans-serif;font-size:.78rem;letter-spacing:2px;cursor:pointer;transition:.25s;font-weight:600;}
+.checkout-btn:hover{background:var(--gold2);transform:translateY(-2px);}
+.checkout-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+/* Checkout modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:2000;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:linear-gradient(160deg,#1a0a00,#0f0500);border:1px solid var(--line);border-radius:24px;padding:36px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;animation:modalIn .35s ease;}
+@keyframes modalIn{from{opacity:0;transform:scale(.94) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal h2{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--gold);margin-bottom:6px;}
+.modal p.msub{font-size:.8rem;color:var(--muted);margin-bottom:24px;}
+.form-row{margin-bottom:16px;}
+.form-row label{display:block;font-size:.74rem;color:var(--muted);letter-spacing:1px;margin-bottom:6px;}
+.form-row input,.form-row textarea,.form-row select{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(232,160,32,.2);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'Poppins',sans-serif;font-size:.85rem;outline:none;transition:.2s;}
+.form-row input:focus,.form-row textarea:focus,.form-row select:focus{border-color:var(--gold);}
+.form-row textarea{resize:vertical;min-height:80px;}
+.form-row select option{background:#1a0a00;color:var(--text);}
+.form-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.order-summary-mini{background:rgba(0,0,0,.25);border-radius:12px;padding:14px;margin-bottom:20px;}
+.osm-row{display:flex;justify-content:space-between;font-size:.78rem;padding:4px 0;color:#c8b898;}
+.osm-total{font-size:.9rem;color:var(--gold2);font-weight:600;border-top:1px solid var(--line);padding-top:8px;margin-top:4px;}
+.modal-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;}
+.close-modal{background:transparent;border:1px solid rgba(255,255,255,.15);color:var(--muted);border-radius:999px;padding:10px 20px;cursor:pointer;font-family:'Poppins',sans-serif;font-size:.76rem;transition:.2s;}
+.close-modal:hover{border-color:var(--red2);color:var(--red2);}
+
+/* Success screen */
+.success-screen{display:none;text-align:center;padding:20px 0;}
+.success-screen.show{display:block;}
+.success-icon{font-size:3.5rem;margin-bottom:16px;}
+.success-screen h3{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--gold);margin-bottom:10px;}
+.success-screen p{color:var(--muted);font-size:.85rem;line-height:1.7;}
+
+/* Menu slideshow */
+#menu-section{padding-bottom:60px;}
+.menu-slideshow{max-width:1160px;margin:0 auto;}
+.cat-nav{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-bottom:34px;}
+.cat-btn{background:rgba(232,160,32,.07);border:1px solid rgba(232,160,32,.2);color:var(--muted);border-radius:999px;padding:8px 18px;font-size:.73rem;letter-spacing:1.5px;cursor:pointer;transition:.22s;font-family:'Poppins',sans-serif;}
+.cat-btn:hover{border-color:var(--gold);color:var(--gold);}
+.cat-btn.active{background:var(--gold);color:#000;border-color:var(--gold);}
+.menu-panels{position:relative;overflow:hidden;}
+.menu-panel{display:none;animation:panelIn .42s ease both;}
+.menu-panel.active{display:block;}
+@keyframes panelIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.menu-panel.slide-left{animation:panelInL .42s ease both;}
+@keyframes panelInL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+.panel-header{text-align:center;margin-bottom:28px;}
+.panel-header h3{font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:var(--gold);letter-spacing:2px;}
+.panel-header p{color:var(--muted);font-size:.81rem;margin-top:4px;}
+.menu-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:30px;}
+.arrow-btn{width:46px;height:46px;border-radius:50%;border:1px solid rgba(232,160,32,.35);background:transparent;color:var(--gold);font-size:1.2rem;cursor:pointer;transition:.22s;display:flex;align-items:center;justify-content:center;}
+.arrow-btn:hover{background:var(--gold);color:#000;transform:scale(1.1);}
+.menu-counter{font-size:.8rem;color:var(--muted);letter-spacing:1px;min-width:60px;text-align:center;}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:13px;}
+.menu-item-card{background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:13px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;transition:.2s;animation:cardPop .35s ease both;}
+@keyframes cardPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.menu-item-card:hover{border-color:rgba(232,160,32,.28);background:rgba(232,160,32,.04);transform:translateY(-2px);}
+.item-name{font-size:.86rem;color:#f0e8d8;line-height:1.4;}
+.item-desc{font-size:.71rem;color:var(--muted);margin-top:4px;line-height:1.45;}
+.item-price{color:var(--gold2);font-size:.92rem;white-space:nowrap;font-weight:600;}
+
+/* Contact */
+.contact-panel{max-width:700px;margin:0 auto;background:linear-gradient(135deg,rgba(232,160,32,.07),rgba(192,57,43,.04));border:1px solid var(--line);border-radius:26px;padding:38px;text-align:center;}
+.contact-panel p{color:#d4c4a8;line-height:2;font-size:.9rem;}
+.contact-actions{margin-top:22px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+
+/* Float order */
+.float-order{position:fixed;right:20px;bottom:20px;z-index:900;}
+
+/* Footer */
+footer{padding:28px 7%;text-align:center;color:rgba(255,255,255,.38);border-top:1px solid var(--line);font-size:.8rem;}
+
+@media(max-width:1000px){
+  .shop-wrap{grid-template-columns:1fr;}
+  .cart-sidebar{position:static;}
+  .order-choices{grid-template-columns:1fr;}
+}
+@media(max-width:860px){
+  .about-inner{grid-template-columns:1fr;}
+  .about-img{height:200px;}
+  .carousel{height:240px;}
+  .sc-card{width:170px;height:170px;transform:translate(-50%,-50%) rotateY(calc(var(--i)*60deg)) translateZ(260px);}
+  .items-grid,.shop-items{grid-template-columns:1fr;}
+}
+@media(max-width:580px){
+  nav{padding:12px 5%;flex-direction:column;align-items:flex-start;}
+  .sc-card{width:150px;height:150px;transform:translate(-50%,-50%) rotateY(calc(var(--i)*60deg)) translateZ(220px);}
+  .form-2col{grid-template-columns:1fr;}
+  .order-choices{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="loader-inner"><div class="loader-ring"></div><h1>DELHICIOUS</h1></div></div>
+
+<header>
+  <nav>
+    <div class="logo">DELHICIOUS</div>
+    <div class="navlinks">
+      <a href="#about">ABOUT</a>
+      <a href="#showcase">SHOWCASE</a>
+      <a href="#order">ORDER</a>
+      <a href="#menu-section">MENU</a>
+      <a href="#contact">CONTACT</a>
+      <button id="cartToggle">CART <span id="cartCount">0</span></button>
+    </div>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero reveal">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1>Delhi<span>cious</span></h1>
+    <div class="hero-tagline">AUTHENTIC INDIAN CUISINE</div>
+    <div class="spice-dots"><span></span><span></span><span></span></div>
+    <p>Rich curries, fragrant biryanis, tandoori classics, and fresh breads — made with love in Wellington.</p>
+    <div class="hero-actions">
+      <a class="btn btn-solid" href="#order">ORDER NOW</a>
+      <a class="btn" href="#menu-section">VIEW MENU</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="reveal">
+  <h2 class="section-title">About Us</h2>
+  <p class="section-subtitle">Wellington's home for authentic Indian flavours and warm hospitality.</p>
+  <div class="spice-dots"><span></span><span></span><span></span></div>
+  <div class="about-inner">
+    <div class="about-img"><div class="about-img-inner"><span class="big-letter">ॐ</span><span class="img-label">SINCE 2018</span></div></div>
+    <div class="about-text">
+      <p>Delhicious is built on one belief — great Indian food should taste the way it does back home. We slow-cook our curries, freshly bake our breads in the tandoor, and grind our spices in-house.</p>
+      <p>From rich butter chicken and smoky tandoori to fragrant biryanis and delicate paneer dishes, every plate is made with care and consistency.</p>
+      <p>Visit us at 102D Wadestown Road, Wellington, or order online below.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section id="showcase" class="reveal">
+  <h2 class="section-title">Signature Showcase</h2>
+  <p class="section-subtitle">Hover to pause — our most-loved dishes.</p>
+  <div class="scene">
+    <div class="carousel">
+      <div class="sc-card" style="--i:1"><div class="dn">Butter Chicken</div><div class="dp">$20.90</div><div class="dnote">Chef favourite</div></div>
+      <div class="sc-card" style="--i:2"><div class="dn">Chicken Biryani</div><div class="dp">$19.90</div><div class="dnote">Rice included</div></div>
+      <div class="sc-card" style="--i:3"><div class="dn">Lamb Roghanjosh</div><div class="dp">$21.90</div><div class="dnote">Rich curry</div></div>
+      <div class="sc-card" style="--i:4"><div class="dn">Kadai Paneer</div><div class="dp">$18.90</div><div class="dnote">Vegetarian</div></div>
+      <div class="sc-card" style="--i:5"><div class="dn">Garlic Naan</div><div class="dp">$5.00</div><div class="dnote">Fresh bread</div></div>
+      <div class="sc-card" style="--i:6"><div class="dn">Mango Lassi</div><div class="dp">$6.90</div><div class="dnote">Cool &amp; sweet</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER SECTION: 3 choices -->
+<section id="order" class="reveal">
+  <h2 class="section-title">Order Online</h2>
+  <p class="section-subtitle">Choose how you'd like to order — directly through us, or via your favourite delivery app.</p>
+  <div class="spice-dots"><span></span><span></span><span></span></div>
+  <div class="order-choices">
+
+    <div class="order-card oc-own">
+      <div class="oc-badge">★ BEST VALUE</div>
+      <div class="oc-logo">Delhicious Direct</div>
+      <p class="oc-desc">Order straight from us — no extra fees, fastest service, and you talk directly to our kitchen.</p>
+      <ul class="oc-features">
+        <li><span class="oc-feat-dot"></span>No delivery platform fees</li>
+        <li><span class="oc-feat-dot"></span>Direct contact with our team</li>
+        <li><span class="oc-feat-dot"></span>Full menu available</li>
+        <li><span class="oc-feat-dot"></span>Pay on pickup or delivery</li>
+      </ul>
+      <a class="btn btn-solid" href="#shop">
+  ORDER DIRECT →
+</a>
+    </div>
+<p class="oc-desc">
+<strong>Available on Uber Eats.</strong><br>
+Search for "Delhicious Authentic Indian Cuisine" in the Uber Eats app.
+</p>
+
+<p class="oc-desc">
+<strong>Available on DoorDash.</strong><br>
+Search for "Delhicious Authentic Indian Cuisine" in the DoorDash app.
+</p>
+
+</section>
+
+<!-- SHOP -->
+<section id="shop" class="reveal">
+  <h2 class="section-title">Our Online Shop</h2>
+  <p class="section-subtitle">Add items to your cart and place your order directly with us.</p>
+  <div class="spice-dots"><span></span><span></span><span></span></div>
+
+  <div class="shop-wrap" style="margin-top:36px;">
+    <div>
+      <div class="shop-cat-nav" id="shopCatNav"></div>
+      <div class="shop-items" id="shopItems"></div>
+    </div>
+
+    <!-- CART -->
+    <div class="cart-sidebar" id="cartSidebar">
+      <div class="cart-title">Your Cart <span id="cartItemCount" style="font-size:.85rem;color:var(--muted);font-family:'Poppins',sans-serif;"></span></div>
+      <div id="cartBody"><p class="cart-empty">Your cart is empty.<br>Add some dishes above!</p></div>
+      <div id="cartFooter" style="display:none;">
+        <hr class="cart-divider"/>
+        <div class="cart-total"><span>Total</span><span id="cartTotalAmt">$0.00</span></div>
+        <button class="checkout-btn" id="checkoutBtn">PROCEED TO CHECKOUT</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU BROWSE (read-only) -->
+<section id="menu-section" class="reveal">
+  <h2 class="section-title">Full Menu</h2>
+  <p class="section-subtitle">Browse by category — click a tab or use the arrows.</p>
+  <div class="spice-dots"><span></span><span></span><span></span></div>
+  <div class="menu-slideshow" style="margin-top:34px;">
+    <div class="cat-nav" id="catNav"></div>
+    <div class="menu-panels" id="menuPanels"></div>
+    <div class="menu-nav">
+      <button class="arrow-btn" id="prevBtn">&#8592;</button>
+      <span class="menu-counter" id="menuCounter"></span>
+      <button class="arrow-btn" id="nextBtn">&#8594;</button>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="reveal">
+  <h2 class="section-title">Contact</h2>
+  <p class="section-subtitle">Come visit us or give us a call.</p>
+  <div class="contact-panel">
+    <p><strong style="color:var(--gold2);">Delhicious</strong><br>102D Wadestown Road, Wadestown, Wellington<br><a href="tel:044721020" style="color:var(--gold);text-decoration:none;">04 472 1020</a></p>
+    <div class="contact-actions"><a class="btn" target="_blank" href="https://delhicious.nz/contact/">CONTACT PAGE</a></div>
+  </div>
+</section>
+
+<div class="float-order"><a class="btn btn-solid" href="#shop">ORDER NOW</a></div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal" id="modalInner">
+    <div id="checkoutForm">
+      <h2>Checkout</h2>
+      <p class="msub">Fill in your details and we'll confirm your order by phone.</p>
+      <div class="order-summary-mini" id="orderSummaryMini"></div>
+      <div class="form-2col">
+        <div class="form-row"><label>FIRST NAME</label><input type="text" id="fname" placeholder="e.g. Aroha"/></div>
+        <div class="form-row"><label>LAST NAME</label><input type="text" id="lname" placeholder="e.g. Smith"/></div>
+      </div>
+      <div class="form-row"><label>PHONE NUMBER</label><input type="tel" id="phone" placeholder="e.g. 021 123 4567"/></div>
+      <div class="form-row"><label>EMAIL (OPTIONAL)</label><input type="email" id="email" placeholder="your@email.com"/></div>
+      <div class="form-row">
+        <label>ORDER TYPE</label>
+        <select id="orderType">
+          <option value="pickup">Pickup — 102D Wadestown Road</option>
+          <option value="delivery">Delivery (within Wellington)</option>
+        </select>
+      </div>
+      <div class="form-row" id="addressRow" style="display:none;"><label>DELIVERY ADDRESS</label><input type="text" id="address" placeholder="Street address, suburb"/></div>
+      <div class="form-row"><label>SPECIAL REQUESTS</label><textarea id="notes" placeholder="Allergies, spice level, extra sauces..."></textarea></div>
+      <div class="modal-actions">
+        <button class="close-modal" id="closeModal">CANCEL</button>
+        <button class="btn btn-solid" id="placeOrderBtn">PLACE ORDER</button>
+      </div>
+    </div>
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon" style="font-size:2.5rem;color:var(--gold);margin-bottom:16px;">✓</div>
+      <h3>Order Received!</h3>
+      <p>Thank you! Your order has been sent to our kitchen.<br>We'll call you on <strong id="confirmPhone" style="color:var(--gold2);"></strong> shortly to confirm.<br><br>
+      <span style="color:var(--gold);font-size:.82rem;">Delhicious — 04 472 1020</span></p>
+      <button class="btn btn-solid" style="margin-top:24px;" id="doneBtn">DONE</button>
+    </div>
+  </div>
+</div>
+
+<footer>© 2026 Delhicious — 102D Wadestown Road, Wellington</footer>
+
+<script>
+emailjs.init('4Mrt79roKnZ1Av42U');
+const MENU=[
+  {name:"Entrées",sub:"Starter dishes",items:[
+    {n:"Vegetable Samosa (2pcs)",p:8.90,d:"Pastry pockets with vegetables & spices, served with homemade chutney."},
+    {n:"Vegetable Pakora",p:8.90,d:"Mixed vegetables dipped in masala & deep fried with chickpea flour batter."},
+    {n:"Onion Bhaji",p:8.90,d:"Onion rings in spicy chickpea flour batter, deep fried."},
+    {n:"Mixed Platter",p:25.90,d:"Combination of samosa, pakora, seekh kebab & chicken tikka."},
+    {n:"Chicken Tikka",p:13.90,d:"Boneless chicken fillet marinated overnight, cooked in the Tandoori oven."},
+    {n:"Seekh Kebab",p:13.90,d:"Tender roll of lamb mince with exotic spices cooked in Tandoor."},
+    {n:"Tandoori Chicken — Half",p:15.90,d:"Chicken marinated in spices, ginger & garlic, roasted in Tandoori oven."},
+    {n:"Tandoori Chicken — Full",p:25.90,d:"Full size Tandoori chicken, beautifully spiced."},
+    {n:"Fish Tikka",p:13.90,d:"Fresh fish marinated and cooked in the Tandoor."},
+    {n:"Achari Chicken Tikka",p:13.90,d:"Chicken tikka with a tangy pickle marinade."},
+  ]},
+  {name:"Chicken",sub:"Complimentary rice included",items:[
+    {n:"Butter Chicken",p:20.90,d:"Creamy tomato flavored curry with a touch of pepper."},
+    {n:"Mango Chicken",p:20.90,d:"Chicken in delicately spiced creamy mango sauce with green cardamom."},
+    {n:"Bhuna Chicken",p:20.90,d:"Chicken with onion, ginger, garlic and cashew gravy."},
+    {n:"Chicken Madras",p:20.90,d:"Simmered in coconut cream with fresh curry leaves and mustard seed."},
+    {n:"Garlic Chilli Chicken",p:20.90,d:"Battered chicken sautéed in capsicum, onion and spicy garlic."},
+    {n:"Chicken Vindaloo",p:20.90,d:"Goanese style dish cooked with vinegar and spices."},
+    {n:"Chicken Korma",p:20.90,d:"Boneless chicken in creamy cashew nut paste, cream and spices."},
+    {n:"Chicken Tikka Masala",p:20.90,d:"Popular dish — chicken in a secret recipe of yogurt and spices."},
+    {n:"Chicken Saagwala",p:20.90,d:"Simmered in subtly spiced spinach gravy."},
+    {n:"Chicken Jalfrezi",p:20.90,d:"Chicken in onion and tomato sauce with capsicum & carrot."},
+    {n:"Chicken Mushroom Masala",p:20.90,d:"Chicken with onion, ginger, garlic, cashew and mushrooms."},
+    {n:"Kadahi Chicken",p:20.90,d:"Chef's Delhicious recipe."},
+    {n:"Chicken Lababdar",p:20.90,d:"Chef's Delhicious recipe."},
+  ]},
+  {name:"Lamb",sub:"Complimentary rice included",items:[
+    {n:"Lamb Vindaloo",p:21.90,d:"Goanese style with potatoes, vinegar & whole spices."},
+    {n:"Lamb Saagwala",p:21.90,d:"Diced lamb in fresh green spices and puree of spinach."},
+    {n:"Lamb Roghanjosh",p:21.90,d:"Rich gravy pot roast, garnished with green coriander."},
+    {n:"Lamb Madras",p:21.90,d:"A south Indian dish, cooked to suit your palate."},
+    {n:"Lamb Korma",p:21.90,d:"Lamb in creamy cashew nut paste, cream and spices."},
+    {n:"Lamb Jalfrezi",p:21.90,d:"Lamb in onion and tomato sauce with capsicum & carrot."},
+    {n:"Kadahi Lamb",p:21.90,d:"Chef's Delhicious recipe."},
+    {n:"Lamb Tikka Masala",p:21.90,d:"Boneless lamb in a secret recipe of yoghurt and spices."},
+    {n:"Garlic and Chilli Lamb",p:21.90,d:"Diced lamb sautéed in capsicum, onion and spicy garlic."},
+  ]},
+  {name:"Beef",sub:"Complimentary rice included",items:[
+    {n:"Beef Vindaloo",p:21.90,d:"Goanese style cooked in vinegar and whole spices."},
+    {n:"Beef Saagwala",p:21.90,d:"Diced beef in fresh green spices and spinach puree."},
+    {n:"Beef Madras",p:21.90,d:"A hot south Indian dish, cooked to suit your palate."},
+    {n:"Beef Korma",p:21.90,d:"Beef in a creamy almond paste, cream and spices."},
+    {n:"Beef Roganjosh",p:21.90,d:"Rich gravy pot roast, garnished with green coriander."},
+    {n:"Beef Jalfrezi",p:21.90,d:"Beef in onion and tomato sauce with mixed vegetables."},
+  ]},
+  {name:"Seafood",sub:"Complimentary rice included",items:[
+    {n:"Fish Masala",p:23.90,d:"Fish with fresh tomatoes, herbs & coriander."},
+    {n:"Goan Fish Curry",p:23.90,d:"Fish of the day in tomato, onion and spicy coconut sauce."},
+    {n:"Kadai Prawn",p:23.90,d:"Chef's Delhicious recipe."},
+    {n:"Prawn Malabari",p:23.90,d:"Prawn cooked in coconut & capsicum."},
+    {n:"Butter Prawn",p:23.90,d:"King prawn in a rich tomato and butter gravy."},
+    {n:"Prawn Masala",p:23.90,d:"Prawns in garlic, ginger, onion gravy and ground spices."},
+    {n:"King Prawn Saagwala",p:23.90,d:"King prawns with spinach and herbs, mildly spiced."},
+  ]},
+  {name:"Vegetarian",sub:"Haryali Bagh — rice included",items:[
+    {n:"Vegetable Korma",p:18.90,d:"Seasonal vegetables in cashew based curry sauce."},
+    {n:"Aloo Palak",p:18.90,d:"Diced potato with puree of leafy spinach and spices."},
+    {n:"Malai Kofta",p:18.90,d:"Cottage cheese & potato balls, deep fried."},
+    {n:"Paneer Makhni",p:18.90,d:"Soft paneer in velvety tomato sauce with butter and cream."},
+    {n:"Mix Vegetable",p:18.90,d:"Season vegetables cooked with herbs, spices and cottage cheese."},
+    {n:"Dal Makhani",p:18.90,d:"Lentils slow cooked with clarified butter & coriander."},
+    {n:"Mutter Mushroom",p:18.90,d:"Peas and mushrooms in a smooth onion and tomato base."},
+    {n:"Channa Masala",p:18.90,d:"Chickpeas in special onion and tomato sauce with fresh herbs."},
+    {n:"Paneer Saagwala",p:18.90,d:"Combination of spinach and cottage cheese."},
+    {n:"Aloo Gobi",p:18.90,d:"Sautéed potatoes with fresh cauliflower and spices."},
+    {n:"Mutter Paneer",p:18.90,d:"Cottage cheese cooked with green peas and spices."},
+    {n:"Kadai Paneer",p:18.90,d:"Chef's Delhicious recipe."},
+    {n:"Paneer Tikka Masala",p:18.90,d:"Cottage cheese with onion, tomatoes and spices."},
+    {n:"Veg Makhani",p:18.90,d:"Mixed vegetables in rich tomato-based sauce with butter and spices."},
+  ]},
+  {name:"Rice & Biryanis",sub:"Fragrant rice dishes",items:[
+    {n:"Extra Rice",p:4.90,d:""},
+    {n:"Coconut Rice",p:6.90,d:"Basmati rice cooked with grated coconut."},
+    {n:"Jeera Pulao / Peas Pulao",p:5.90,d:""},
+    {n:"Vegetable Biryani",p:17.90,d:"Basmati rice with assorted fresh vegetables."},
+    {n:"Chicken Biryani",p:19.90,d:"Basmati rice with assorted diced chicken."},
+    {n:"Lamb Biryani",p:19.90,d:"Basmati rice with assorted diced lamb."},
+    {n:"Beef Biryani",p:19.90,d:"Basmati rice with assorted diced beef."},
+    {n:"Prawn Biryani",p:21.90,d:"Basmati rice with assorted prawn."},
+  ]},
+  {name:"Breads",sub:"Freshly baked Indian breads",items:[
+    {n:"Tandoori Roti",p:4.00,d:"Whole meal bread made in Tandoor."},
+    {n:"Naan",p:4.00,d:"Plain white flour bread."},
+    {n:"Butter Naan",p:4.50,d:"White flour bread with butter."},
+    {n:"Garlic Naan",p:5.00,d:"A touch of chopped fresh garlic."},
+    {n:"Keema Naan",p:5.90,d:"Stuffed with spiced lamb mince."},
+    {n:"Cheese Naan",p:5.90,d:"Stuffed with cheese, finished with butter."},
+    {n:"Garlic and Cheese Naan",p:5.90,d:"Stuffed with cheese and fresh garlic."},
+    {n:"Kashmiri Naan",p:5.90,d:"Stuffed with dry fruits."},
+    {n:"Chicken Naan",p:5.90,d:"Stuffed with chopped roasted chicken."},
+    {n:"Onion Kulcha",p:5.90,d:"Stuffed with sliced onions and spices."},
+    {n:"Paneer Kulcha",p:5.90,d:"Stuffed with cottage cheese and spices."},
+    {n:"Laccha Paratha",p:5.90,d:"Flaky whole meal bread touched with butter."},
+  ]},
+  {name:"Sides & Drinks",sub:"Accompaniments, desserts & beverages",items:[
+    {n:"Mango Chutney",p:3.90,d:"Shredded mangoes with sweet sauce."},
+    {n:"Mixed Pickle",p:3.90,d:"Mixed hot and sour pickle."},
+    {n:"Raita",p:3.90,d:"Yoghurt mixed with cucumber and ground spices."},
+    {n:"Mint Chutney",p:3.90,d:"Yoghurt mixed with mint, green chilies, and spices."},
+    {n:"Pappadums (4pcs)",p:3.90,d:""},
+    {n:"Gulab Jamun",p:8.90,d:"Creamed milk dumplings in sugar syrup with green cardamoms."},
+    {n:"Mango Lassi",p:6.90,d:"Yogurt and mango — fresh and cool."},
+    {n:"Ginger Beer",p:5.90,d:""},
+    {n:"Coca-Cola",p:6.90,d:""},
+    {n:"Coca-Cola No Sugar",p:6.90,d:""},
+    {n:"Sprite",p:6.90,d:""},
+    {n:"Fanta",p:6.90,d:""},
+    {n:"L&P",p:6.90,d:""},
+    {n:"Cans",p:3.50,d:""},
+  ]},
+];
+
+// ========= CART =========
+let cart = [];
+
+function fmt(n){return '$'+n.toFixed(2);}
+
+function cartTotal(){return cart.reduce((s,i)=>s+i.price*i.qty,0);}
+
+function renderCart(){
+  const body=document.getElementById('cartBody');
+  const footer=document.getElementById('cartFooter');
+  const count=document.getElementById('cartCount');
+  const countLabel=document.getElementById('cartItemCount');
+  const totalEl=document.getElementById('cartTotalAmt');
+  const totalItems=cart.reduce((s,i)=>s+i.qty,0);
+  count.textContent=totalItems;
+  countLabel.textContent=totalItems?'('+totalItems+' item'+(totalItems>1?'s':'')+')':'';
+
+  if(!cart.length){
+    body.innerHTML='<p class="cart-empty">Your cart is empty.<br>Add some dishes above!</p>';
+    footer.style.display='none';
+    return;
+  }
+  footer.style.display='block';
+  totalEl.textContent=fmt(cartTotal());
+  body.innerHTML='<div class="cart-items">'+cart.map((item,idx)=>`
+    <div class="cart-row">
+      <div class="cr-info">
+        <div class="cr-name">${item.name}</div>
+        <div class="cr-price">${fmt(item.price)} each</div>
+        <div class="cr-qty">
+          <button class="qty-btn" onclick="changeQty(${idx},-1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${idx},1)">+</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <span style="font-size:.8rem;color:var(--gold2);font-weight:600;">${fmt(item.price*item.qty)}</span>
+        <button class="remove-btn" onclick="removeItem(${idx})" title="Remove">✕</button>
+      </div>
+    </div>`).join('')+'</div>';
+}
+
+function changeQty(idx,delta){
+  cart[idx].qty+=delta;
+  if(cart[idx].qty<1) cart.splice(idx,1);
+  renderCart();
+}
+function removeItem(idx){cart.splice(idx,1);renderCart();}
+
+function addToCart(name,price,btnEl){
+  const existing=cart.find(i=>i.name===name);
+  if(existing) existing.qty++;
+  else cart.push({name,price,qty:1});
+  renderCart();
+  btnEl.textContent='✓ ADDED';
+  btnEl.classList.add('added');
+  setTimeout(()=>{btnEl.textContent='+ ADD';btnEl.classList.remove('added');},1200);
+  // scroll cart into view on mobile
+  if(window.innerWidth<1000){
+    document.getElementById('cartSidebar').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+
+// Cart toggle for header button
+document.getElementById('cartToggle').addEventListener('click',()=>{
+  document.getElementById('shop').scrollIntoView({behavior:'smooth'});
+});
+
+// ========= SHOP =========
+let shopCat=0;
+const shopCatNav=document.getElementById('shopCatNav');
+const shopItemsEl=document.getElementById('shopItems');
+
+function buildShop(){
+  MENU.forEach((cat,i)=>{
+    const b=document.createElement('button');
+    b.className='shop-cat-btn'+(i===0?' active':'');
+    b.textContent=cat.name.toUpperCase();
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('.shop-cat-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      shopCat=i;
+      renderShopItems();
+    });
+    shopCatNav.appendChild(b);
+  });
+  renderShopItems();
+}
+
+function renderShopItems(){
+  const items=MENU[shopCat].items;
+  shopItemsEl.innerHTML=items.map((item,j)=>`
+    <div class="shop-item" style="animation-delay:${j*0.03}s">
+      <div class="si-name">${item.n}</div>
+      ${item.d?`<div class="si-desc">${item.d}</div>`:''}
+      <div class="si-bottom">
+        <span class="si-price">${fmt(item.p)}</span>
+        <button class="add-btn" onclick="addToCart('${item.n.replace(/'/g,"\\'")}',${item.p},this)">+ ADD</button>
+      </div>
+    </div>`).join('');
+}
+
+// ========= MENU BROWSE =========
+let menuCurrent=0;
+const catNav=document.getElementById('catNav');
+const menuPanels=document.getElementById('menuPanels');
+
+function buildMenuBrowse(){
+  MENU.forEach((cat,i)=>{
+    const btn=document.createElement('button');
+    btn.className='cat-btn'+(i===0?' active':'');
+    btn.textContent=cat.name.toUpperCase();
+    btn.addEventListener('click',()=>menuGoTo(i,i>menuCurrent?'right':'left'));
+    catNav.appendChild(btn);
+    const panel=document.createElement('div');
+    panel.className='menu-panel'+(i===0?' active':'');
+    panel.id='mpanel-'+i;
+    panel.innerHTML=`<div class="panel-header"><h3>${cat.name}</h3><p>${cat.sub}</p></div>
+    <div class="items-grid">${cat.items.map((item,j)=>`
+      <div class="menu-item-card" style="animation-delay:${j*0.035}s">
+        <div><div class="item-name">${item.n}</div>${item.d?`<div class="item-desc">${item.d}</div>`:''}</div>
+        <div class="item-price">${fmt(item.p)}</div>
+      </div>`).join('')}</div>`;
+    menuPanels.appendChild(panel);
+  });
+  document.getElementById('menuCounter').textContent='1 / '+MENU.length;
+}
+
+function menuGoTo(idx,dir){
+  if(idx===menuCurrent)return;
+  document.getElementById('mpanel-'+menuCurrent).classList.remove('active');
+  catNav.children[menuCurrent].classList.remove('active');
+  const np=document.getElementById('mpanel-'+idx);
+  np.classList.remove('slide-left');
+  if(dir==='left')np.classList.add('slide-left');
+  np.style.display='none';void np.offsetWidth;np.style.display='';
+  np.classList.add('active');
+  catNav.children[idx].classList.add('active');
+  catNav.children[idx].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  menuCurrent=idx;
+  document.getElementById('menuCounter').textContent=(menuCurrent+1)+' / '+MENU.length;
+}
+
+document.getElementById('prevBtn').addEventListener('click',()=>menuGoTo((menuCurrent-1+MENU.length)%MENU.length,'left'));
+document.getElementById('nextBtn').addEventListener('click',()=>menuGoTo((menuCurrent+1)%MENU.length,'right'));
+
+// ========= CHECKOUT =========
+document.getElementById('checkoutBtn').addEventListener('click',()=>{
+  if(!cart.length)return;
+  // Build summary
+  const mini=document.getElementById('orderSummaryMini');
+  mini.innerHTML=cart.map(i=>`<div class="osm-row"><span>${i.name} ×${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')+
+    `<div class="osm-row osm-total"><span>TOTAL</span><span>${fmt(cartTotal())}</span></div>`;
+  document.getElementById('checkoutModal').classList.add('open');
+  document.getElementById('checkoutForm').style.display='block';
+  document.getElementById('successScreen').classList.remove('show');
+});
+document.getElementById('closeModal').addEventListener('click',()=>{
+  document.getElementById('checkoutModal').classList.remove('open');
+});
+document.getElementById('checkoutModal').addEventListener('click',e=>{
+  if(e.target===document.getElementById('checkoutModal'))
+    document.getElementById('checkoutModal').classList.remove('open');
+});
+document.getElementById('orderType').addEventListener('change',function(){
+  document.getElementById('addressRow').style.display=this.value==='delivery'?'block':'none';
+});
+document.getElementById('placeOrderBtn').addEventListener('click',()=>{
+  const fname=document.getElementById('fname').value.trim();
+  const lname=document.getElementById('lname').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const orderType=document.getElementById('orderType').value;
+  const address=document.getElementById('address').value.trim();
+  const notes=document.getElementById('notes').value.trim();
+  if(!fname){alert('Please enter your name.');return;}
+  if(!phone){alert('Please enter your phone number.');return;}
+
+  // Build order items string
+  const orderItems=cart.map(i=>`${i.name} x${i.qty} — ${fmt(i.price*i.qty)}`).join('\n');
+  const total=fmt(cartTotal());
+
+  // Disable button while sending
+  const btn=document.getElementById('placeOrderBtn');
+  btn.textContent='SENDING...';
+  btn.disabled=true;
+
+  emailjs.send('service_83nfpyk','template_bsmqmrj',{
+    customer_name: fname+' '+lname,
+    message: `NEW ORDER FROM DELHICIOUS WEBSITE\n\n`+
+      `Customer: ${fname} ${lname}\n`+
+      `Phone: ${phone}\n`+
+      `Email: ${email||'Not provided'}\n`+
+      `Order Type: ${orderType==='delivery'?'Delivery — '+address:'Pickup'}\n\n`+
+      `ORDER ITEMS:\n${orderItems}\n\n`+
+      `TOTAL: ${total}\n\n`+
+      `Special Requests: ${notes||'None'}`,
+  }).then(()=>{
+    document.getElementById('checkoutForm').style.display='none';
+    document.getElementById('successScreen').classList.add('show');
+    document.getElementById('confirmPhone').textContent=phone;
+    cart=[];
+    renderCart();
+  }).catch(err=>{
+    console.error('EmailJS error:',err);
+    alert('There was an issue sending your order. Please call us on 04 472 1020.');
+    btn.textContent='PLACE ORDER';
+    btn.disabled=false;
+  });
+});
+document.getElementById('doneBtn').addEventListener('click',()=>{
+  document.getElementById('checkoutModal').classList.remove('open');
+});
+
+// ========= INIT =========
+buildShop();
+buildMenuBrowse();
+
+// Reveal on scroll
+const revealEls=document.querySelectorAll('.reveal');
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.06});
+revealEls.forEach(el=>observer.observe(el));
+
+// Loader
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hide');
+    setTimeout(()=>document.getElementById('loader').style.display='none',700);
+  },900);
+});
+</script>
+</body>
+</html>
